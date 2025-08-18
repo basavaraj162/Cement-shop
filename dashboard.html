@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My Account — Shree Daneshwari Traber</title>
+    <style>
+        :root{--brand:#0f766e;--muted:#6b7280;--bg:#f8fafc;--card:#fff}
+        body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Ubuntu,Helvetica,Arial;background:var(--bg)}
+        .wrap{max-width:1100px;margin:20px auto;padding:0 16px;display:grid;grid-template-columns:280px 1fr;gap:16px}
+        @media (max-width:900px){.wrap{grid-template-columns:1fr}}
+        .card{background:var(--card);border:1px solid #e5e7eb;border-radius:12px;padding:12px;box-shadow:0 6px 20px rgba(2,6,23,.06)}
+        .btn{background:var(--brand);color:#fff;border:none;padding:10px;border-radius:10px;cursor:pointer}
+        input{padding:10px;border:1px solid #d1d5db;border-radius:10px}
+        .toast{position:fixed;right:16px;bottom:16px;background:#111827;color:#fff;padding:12px 14px;border-radius:12px;opacity:0;transform:translateY(10px);transition:all .25s}
+        .toast.show{opacity:1;transform:none}
+        .nav a{display:block;padding:10px;border-radius:10px;color:#111827;text-decoration:none}
+        .nav a.active{background:#0f766e15;color:#0f766e}
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="card nav">
+            <div style="font-weight:800">Dashboard</div>
+            <a href="#profile" class="active">Profile</a>
+            <a href="#orders">Orders</a>
+            <a href="#invoices">Invoices</a>
+            <a href="#addresses">Addresses</a>
+            <a href="#appointments">Appointments</a>
+            <a href="#wishlist">Wishlist</a>
+            <a href="#sell">My Listings</a>
+            <button class="btn" style="margin-top:12px" onclick="logout()">Logout</button>
+        </div>
+        <div class="card" id="content"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script>
+        const api=(p,o={})=>fetch(p,Object.assign({credentials:'include'},o)).then(r=>r.json());
+        let csrf='';
+        const toast=(t)=>{const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000)};
+        async function boot(){ const b=await api('api/bootstrap.php'); if(!b.user){ location.href='auth.html'; return; } csrf=b.csrf; route(); window.addEventListener('hashchange',route); }
+        function setNav(){ document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('active', location.hash===a.getAttribute('href')))}
+        async function route(){ setNav(); const hash=location.hash||'#profile'; if(hash==="#profile"){showProfile()} else if(hash==="#orders"){showOrders()} else if(hash==="#invoices"){showInvoices()} else if(hash==="#addresses"){showAddresses()} else if(hash==="#appointments"){showAppointments()} else if(hash==="#wishlist"){showWishlist()} else if(hash==="#sell"){showListings()} }
+        async function showProfile(){ const el=document.getElementById('content'); el.innerHTML=`<div style="font-weight:800">Profile</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+                <input id="name" placeholder="Name" />
+                <input id="phone" placeholder="Phone" />
+                <input id="company" placeholder="Company" />
+                <input id="gstin" placeholder="GSTIN" />
+                <button class="btn" style="grid-column:1/-1" onclick="saveProfile()">Save</button>
+                <input id="cur" placeholder="Current password" type="password" />
+                <input id="npw" placeholder="New password" type="password" />
+                <button class="btn" style="grid-column:1/-1" onclick="changePass()">Change Password</button>
+            </div>`; const b=await api('api/bootstrap.php'); document.getElementById('name').value=b.user.name||''; }
+        async function saveProfile(){ const fd=new FormData(); fd.append('csrf_token',csrf); ['name','phone','company','gstin'].forEach(id=>fd.append(id,document.getElementById(id).value)); const r=await api('api/profile_update.php',{method:'POST',body:fd}); toast(r.error||r.message) }
+        async function changePass(){ const fd=new FormData(); fd.append('csrf_token',csrf); fd.append('current_password',document.getElementById('cur').value); fd.append('new_password',document.getElementById('npw').value); const r=await api('api/profile_change_password.php',{method:'POST',body:fd}); toast(r.error||r.message) }
+        async function showOrders(){ const el=document.getElementById('content'); const r=await api('api/orders_list.php').catch(()=>({items:[]})); el.innerHTML='<div style="font-weight:800">Orders</div>' + (r.items||[]).map(o=>`<div style="border-bottom:1px dashed #e5e7eb;padding:8px 0"><strong>#${o.id}</strong> · ${o.status} · ₹${o.amount_total.toFixed(2)}</div>`).join('') }
+        async function showInvoices(){ const el=document.getElementById('content'); const r=await api('api/invoices_list.php').catch(()=>({items:[]})); el.innerHTML='<div style="font-weight:800">Invoices</div>' + (r.items||[]).map(i=>`<div style="padding:8px 0">${i.invoice_number} — <a href="api/invoice_pdf.php?id=${i.id}" target="_blank">PDF</a></div>`).join('') }
+        async function showAddresses(){ const el=document.getElementById('content'); const r=await api('api/addresses_crud.php'); el.innerHTML='<div style="font-weight:800">Addresses</div>'+ r.items.map(a=>`<div style="border-bottom:1px dashed #e5e7eb;padding:8px 0">${a.label} — ${a.line1}, ${a.city} ${a.pincode}</div>`).join('') }
+        async function showAppointments(){ const el=document.getElementById('content'); const r=await api('api/appointments.php'); el.innerHTML='<div style="font-weight:800">Appointments</div>' + r.items.map(a=>`<div style=\"border-bottom:1px dashed #e5e7eb;padding:8px 0;display:flex;gap:8px;align-items:center\"><div style=\"flex:1\">${a.type} — ${a.status} — ${a.appointment_datetime}</div><button class=\"btn\" onclick=\"resAppt(${a.id})\">Reschedule</button><button class=\"btn\" onclick=\"cancelAppt(${a.id})\">Cancel</button></div>`).join('') + `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><select id="atype"><option value="site_visit">Site Visit</option><option value="consultation">Consultation</option><option value="delivery">Delivery</option></select><input id="adt" placeholder="YYYY-MM-DD HH:MM:SS"/><button class="btn" style="grid-column:1/-1" onclick="bookAppt()">Book</button></div>` }
+        async function resAppt(id){ const dt=prompt('New datetime (YYYY-MM-DD HH:MM:SS)'); if(!dt) return; const body=new URLSearchParams({id:String(id), datetime:dt}).toString(); const r=await fetch('api/appointments.php',{method:'PATCH',credentials:'include',headers:{'Content-Type':'application/x-www-form-urlencoded','X-CSRF-Token':csrf},body}).then(r=>r.json()); toast(r.error||r.message); showAppointments(); }
+        async function cancelAppt(id){ const body=new URLSearchParams({id:String(id)}).toString(); const r=await fetch('api/appointments.php',{method:'DELETE',credentials:'include',headers:{'Content-Type':'application/x-www-form-urlencoded','X-CSRF-Token':csrf},body}).then(r=>r.json()); toast(r.error||r.message); showAppointments(); }
+        async function showWishlist(){ const el=document.getElementById('content'); const r=await api('api/wishlist.php'); el.innerHTML='<div style="font-weight:800">Wishlist</div>' + r.items.map(w=>`<div style="border-bottom:1px dashed #e5e7eb;padding:8px 0"><strong>${w.brand}</strong> — ${w.name} <span style="float:right">₹${w.price_sale.toFixed(2)}</span></div>`).join('') }
+        async function showListings(){ const el=document.getElementById('content'); const r=await api('api/listings.php'); el.innerHTML='<div style="font-weight:800">My Listings</div>' + r.items.map(l=>`<div style="border-bottom:1px dashed #e5e7eb;padding:8px 0"><strong>${l.product_name}</strong> — ${l.qty} bags — ₹${l.price_per_unit}/unit — ${l.status}</div>`).join('') }
+        async function bookAppt(){ const fd=new FormData(); fd.append('csrf_token',csrf); fd.append('type',document.getElementById('atype').value); fd.append('datetime',document.getElementById('adt').value); const r=await api('api/appointments.php',{method:'POST',body:fd}); toast(r.error||r.message); showAppointments(); }
+        async function logout(){ const fd=new FormData(); const b=await api('api/bootstrap.php'); fd.append('csrf_token',b.csrf); const r=await api('api/auth_signout.php',{method:'POST',body:fd}); toast(r.error||r.message); setTimeout(()=>location.href='index.html',600); }
+        boot();
+    </script>
+</body>
+</html>
+

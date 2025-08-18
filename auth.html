@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign In / Sign Up — Shree Daneshwari Traber</title>
+    <style>
+        :root{--brand:#0f766e;--ink:#0b1416;--muted:#6b7280;--bg:#f8fafc;--card:#ffffff}
+        body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Ubuntu,Helvetica,Arial;background:var(--bg);color:var(--ink)}
+        .wrap{max-width:420px;margin:40px auto;padding:16px}
+        .card{background:var(--card);border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(2,6,23,.08);border:1px solid #e5e7eb}
+        h1{margin:0 0 10px}
+        label{font-size:12px;color:var(--muted)}
+        input{width:100%;padding:12px;border-radius:12px;border:1px solid #d1d5db;margin-top:6px}
+        .btn{background:var(--brand);color:#fff;padding:12px;border-radius:12px;border:none;width:100%;font-weight:700;cursor:pointer;margin-top:12px}
+        .switch{display:flex;justify-content:center;gap:10px;margin-top:10px;color:var(--muted)}
+        .toast{position:fixed;right:16px;bottom:16px;background:#111827;color:#fff;padding:12px 14px;border-radius:12px;opacity:0;transform:translateY(10px);transition:all .25s}
+        .toast.show{opacity:1;transform:none}
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="card">
+            <h1 id="title">Sign In</h1>
+            <form id="form">
+                <input type="hidden" name="csrf_token" id="csrf">
+                <div id="nameWrap" style="display:none">
+                    <label>Name</label>
+                    <input name="name" placeholder="Your name" />
+                </div>
+                <div>
+                    <label>Email</label>
+                    <input name="email" placeholder="you@example.com" type="email" required />
+                </div>
+                <div id="phoneWrap" style="display:none">
+                    <label>Phone</label>
+                    <input name="phone" placeholder="98765 43210" />
+                </div>
+                <div>
+                    <label>Password</label>
+                    <input name="password" placeholder="••••••••" type="password" required minlength="8" />
+                </div>
+                <button class="btn" id="submitBtn">Sign In</button>
+            </form>
+            <div class="switch"> <span id="switchText">New here?</span> <a href="#" id="switch">Create an account</a> </div>
+        </div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script>
+        const toast=(t)=>{const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2400)};
+        let csrf='';
+        let mode='signin';
+        async function boot(){ const r=await fetch('api/bootstrap.php',{credentials:'include'}).then(r=>r.json()); csrf=r.csrf; document.getElementById('csrf').value=csrf; if(r.user){ location.href='dashboard.html'; } }
+        function toggle(){ mode= mode==='signin' ? 'signup' : 'signin'; document.getElementById('title').textContent= mode==='signin' ? 'Sign In' : 'Create Account'; document.getElementById('submitBtn').textContent= mode==='signin' ? 'Sign In' : 'Sign Up'; document.getElementById('nameWrap').style.display= mode==='signup' ? '' : 'none'; document.getElementById('phoneWrap').style.display= mode==='signup' ? '' : 'none'; document.getElementById('switchText').textContent= mode==='signin' ? 'New here?' : 'Already have an account?'; document.getElementById('switch').textContent= mode==='signin' ? 'Create an account' : 'Sign in'; }
+        document.getElementById('switch').onclick=(e)=>{e.preventDefault();toggle()};
+        document.getElementById('form').onsubmit=async (e)=>{
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const endpoint = mode==='signin' ? 'api/auth_signin.php' : 'api/auth_signup.php';
+            const res = await fetch(endpoint,{method:'POST',credentials:'include',body:fd}).then(r=>r.json());
+            if(res.error){ toast(res.error); return; }
+            toast(res.message||'Success'); setTimeout(()=>location.href='dashboard.html',600);
+        };
+        boot();
+    </script>
+</body>
+</html>
+

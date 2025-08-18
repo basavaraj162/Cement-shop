@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Checkout — Shree Daneshwari Traber</title>
+    <style>
+        :root{--brand:#0f766e;--muted:#6b7280;--bg:#f8fafc;--card:#fff}
+        body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Ubuntu,Helvetica,Arial;background:var(--bg)}
+        .wrap{max-width:960px;margin:20px auto;padding:0 16px;display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+        @media (max-width:900px){.wrap{grid-template-columns:1fr}}
+        .card{background:var(--card);border:1px solid #e5e7eb;border-radius:12px;padding:12px;box-shadow:0 6px 20px rgba(2,6,23,.06)}
+        .btn{background:var(--brand);color:#fff;border:none;padding:12px;border-radius:12px;width:100%;cursor:pointer}
+        input,select{padding:10px;border:1px solid #d1d5db;border-radius:10px}
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="card">
+            <div style="font-weight:800">Addresses</div>
+            <div id="addr"></div>
+            <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <input id="label" placeholder="Label" />
+                <input id="name" placeholder="Full name" />
+                <input id="phone" placeholder="Phone" />
+                <input id="line1" placeholder="Address line 1" />
+                <input id="line2" placeholder="Address line 2" />
+                <input id="city" placeholder="City" />
+                <input id="state" placeholder="State" />
+                <input id="pin" placeholder="Pincode" />
+                <button class="btn" style="grid-column:1/-1" onclick="saveAddr()">Save Address</button>
+            </div>
+        </div>
+        <div class="card">
+            <div style="font-weight:800">Payment</div>
+            <div style="display:grid;gap:8px;margin-top:8px">
+                <select id="billing"></select>
+                <select id="shipping"></select>
+                <input id="gstin" placeholder="GSTIN (optional)" />
+                <select id="payment"><option value="cod">Cash on Delivery</option><option value="invoice">Request Invoice</option></select>
+                <button class="btn" onclick="place()">Place Order</button>
+                <div id="status" style="color:var(--muted)"></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const api=(p,o={})=>fetch(p,Object.assign({credentials:'include'},o)).then(r=>r.json());
+        let csrf=''; let addresses=[];
+        async function boot(){ const b=await api('api/bootstrap.php'); if(!b.user) { location.href='auth.html'; return; } csrf=b.csrf; loadAddrs(); }
+        async function loadAddrs(){ const r=await api('api/addresses_crud.php'); addresses=r.items; const opts=r.items.map(a=>`<option value="${a.id}">${a.label} — ${a.pincode}</option>`).join(''); document.getElementById('billing').innerHTML=opts; document.getElementById('shipping').innerHTML=opts; document.getElementById('addr').innerHTML=r.items.map(a=>`<div style="border-bottom:1px dashed #e5e7eb;padding:8px 0"><strong>${a.label}</strong> · ${a.name}, ${a.line1}, ${a.city} ${a.pincode}</div>`).join('')||'No saved addresses'; }
+        async function saveAddr(){ const fd=new FormData(); fd.append('csrf_token',csrf); ['label','name','phone','line1','line2','city','state','pin'].forEach(id=>fd.append(id==='pin'?'pincode':id,document.getElementById(id).value)); const res=await api('api/addresses_crud.php',{method:'POST',body:fd}); alert(res.error||res.message); loadAddrs(); }
+        async function place(){ const fd=new FormData(); fd.append('csrf_token',csrf); fd.append('billing_address_id',document.getElementById('billing').value); fd.append('shipping_address_id',document.getElementById('shipping').value); fd.append('payment_method',document.getElementById('payment').value); fd.append('gstin',document.getElementById('gstin').value); const r=await api('api/checkout.php',{method:'POST',body:fd}); document.getElementById('status').textContent=r.error||('Order #'+r.order_id+' placed, invoice '+r.invoice_number); if(!r.error) setTimeout(()=>location.href='dashboard.html',1000); }
+        boot();
+    </script>
+</body>
+</html>
+

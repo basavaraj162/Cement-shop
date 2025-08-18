@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sell / Request Pickup — Shree Daneshwari Traber</title>
+    <style>
+        :root{--brand:#0f766e;--muted:#6b7280;--bg:#f8fafc;--card:#fff}
+        body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Ubuntu,Helvetica,Arial;background:var(--bg)}
+        .wrap{max-width:900px;margin:20px auto;padding:0 16px}
+        .card{background:var(--card);border:1px solid #e5e7eb;border-radius:12px;padding:12px;box-shadow:0 6px 20px rgba(2,6,23,.06)}
+        input,textarea{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:10px}
+        .btn{background:var(--brand);color:#fff;border:none;padding:12px;border-radius:12px;cursor:pointer}
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="card">
+            <div style="font-weight:800">List your surplus cement</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
+                <input id="product_name" placeholder="Product name" />
+                <input id="brand" placeholder="Brand" />
+                <input id="grade" placeholder="Grade (e.g., 43, 53, OPC, PPC)" />
+                <input id="bag_size_kg" placeholder="Bag size (kg)" />
+                <input id="qty" placeholder="Quantity" />
+                <input id="condition" placeholder="Condition (sealed, open, etc.)" />
+                <input id="price_per_unit" placeholder="Price per unit" />
+                <input id="location" placeholder="Location" />
+                <input id="pincode" placeholder="Pincode" />
+                <textarea id="notes" rows="3" placeholder="Notes"></textarea>
+                <button class="btn" style="grid-column:1/-1" onclick="submitListing()">Submit for approval</button>
+                <div id="status" style="grid-column:1/-1;color:var(--muted)"></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const api=(p,o={})=>fetch(p,Object.assign({credentials:'include'},o)).then(r=>r.json());
+        let csrf='';
+        async function boot(){ const b=await api('api/bootstrap.php'); if(!b.user){ location.href='auth.html'; return; } csrf=b.csrf; }
+        async function submitListing(){ const fd=new FormData(); fd.append('csrf_token',csrf); ['product_name','brand','grade','bag_size_kg','qty','condition','price_per_unit','location','pincode','notes'].forEach(id=>fd.append(id,document.getElementById(id).value)); const r=await api('api/listings.php',{method:'POST',body:fd}); document.getElementById('status').textContent=r.error||r.message; }
+        boot();
+    </script>
+</body>
+</html>
+
