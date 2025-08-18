@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign Up · Shree Daneshwari Traber</title>
+<style>
+  body{margin:0;font-family:Inter,system-ui;background:#0a0f1c;color:#e5e7eb;display:grid;place-items:center;min-height:100vh}
+  .card{background:#0e162b;border:1px solid #1f2937;border-radius:16px;padding:20px;min-width:320px}
+  input,button{width:100%;background:#0a1223;border:1px solid #1e293b;border-radius:10px;color:#e5e7eb;padding:10px 12px;outline:none}
+  button{background:#e65100;border:0;color:#111;font-weight:700;margin-top:10px}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h2>Create account</h2>
+    <div style="display:grid;gap:8px">
+      <input id="name" placeholder="Full name">
+      <input id="email" placeholder="Email">
+      <input id="phone" placeholder="Phone">
+      <input id="pw" placeholder="Password" type="password">
+      <button id="go">Sign Up</button>
+      <div id="msg" style="color:#94a3b8"></div>
+    </div>
+    <div style="margin-top:10px"><a href="/signin.html">Have an account? Sign in</a></div>
+  </div>
+<script>
+document.getElementById('go').addEventListener('click',()=>{
+  const fd=new URLSearchParams({name:document.getElementById('name').value,email:document.getElementById('email').value,phone:document.getElementById('phone').value,password:document.getElementById('pw').value})
+  fetch('/api/auth_signup.php',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:fd}).then(r=>r.json()).then(d=>{
+    if(d.ok){location.href='/signin.html'} else {document.getElementById('msg').textContent=d.error||'Failed'}
+  })
+})
+</script>
+</body>
+</html>

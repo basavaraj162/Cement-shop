@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalog · Shree Daneshwari Traber</title>
+<style>
+  :root{--brand:#e65100}
+  body{margin:0;font-family:Inter,system-ui;background:#0a0f1c;color:#e5e7eb}
+  header{position:sticky;top:0;background:rgba(10,15,28,.7);backdrop-filter:blur(10px);border-bottom:1px solid #1f2937}
+  .nav{display:flex;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto;padding:14px 18px}
+  .cta{background:var(--brand);padding:8px 14px;border-radius:10px;color:#111;font-weight:600;text-decoration:none}
+  main{max-width:1200px;margin:20px auto;padding:0 18px}
+  .grid{display:grid;grid-template-columns:260px 1fr;gap:16px}
+  .card{background:#0e162b;border:1px solid #1f2937;border-radius:14px;padding:16px}
+  input,select{width:100%;background:#0a1223;border:1px solid #1e293b;border-radius:10px;color:#e5e7eb;padding:10px 12px;outline:none}
+  .list{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .p{border:1px solid #1f2937;border-radius:14px;padding:12px;background:#0b1327;text-decoration:none;color:inherit}
+  .p:hover{transform:translateY(-2px)}
+  @media (max-width:980px){.grid{grid-template-columns:1fr}.list{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:600px){.list{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div><strong>Shree Daneshwari Traber</strong></div>
+    <nav>
+      <a href="/index.html">Home</a>
+      <a href="/dashboard.html" class="cta">Dashboard</a>
+    </nav>
+  </div>
+</header>
+<main class="grid">
+  <aside class="card">
+    <h3>Filters</h3>
+    <div style="display:grid;gap:8px">
+      <input id="q" placeholder="Search" />
+      <select id="brand"><option value="">Brand</option><option>UltraTech</option><option>Ambuja</option><option>ACC</option><option>Shree</option></select>
+      <select id="grade"><option value="">Grade</option><option>OPC 53</option><option>OPC 43</option><option>PPC</option></select>
+      <select id="type"><option value="">Type</option><option value="bag">Bag</option><option value="bulk">Bulk</option><option value="loose">Loose</option></select>
+      <select id="sort"><option value="relevance">Relevance</option><option value="price_asc">Price ↑</option><option value="price_desc">Price ↓</option><option value="brand">Brand</option></select>
+      <button id="apply" style="padding:10px;border-radius:10px;background:var(--brand);border:0;color:#111;font-weight:700">Apply</button>
+    </div>
+  </aside>
+  <section class="card">
+    <h3>Products</h3>
+    <div id="list" class="list"></div>
+  </section>
+</main>
+<script>
+const fetchItems=()=>{
+ const q=document.getElementById('q').value.trim();
+ const brand=document.getElementById('brand').value; const grade=document.getElementById('grade').value; const option_type=document.getElementById('type').value; const sort=document.getElementById('sort').value;
+ const url=`/api/catalog_search.php?q=${encodeURIComponent(q)}&brand=${encodeURIComponent(brand)}&grade=${encodeURIComponent(grade)}&option_type=${encodeURIComponent(option_type)}&sort=${encodeURIComponent(sort)}`;
+ fetch(url).then(r=>r.json()).then(d=>{
+   const list=document.getElementById('list'); list.innerHTML='';
+   (d.items||[]).forEach(p=>{
+     const a=document.createElement('a');a.href=`/product.html?id=${p.id}`;a.className='p';
+     const stock=p.stock_qty??0; const badge=stock<=0?'Out of stock':(stock<p.low_stock_threshold?'Low stock':'In stock');
+     a.innerHTML=`<div style="font-weight:700">${p.brand} · ${p.name}</div><div style="color:#94a3b8">${p.grade} · ${p.option_type}</div><div style="margin-top:6px">₹ ${parseFloat(p.price_inr).toFixed(2)}</div><div style="font-size:12px;color:${stock<=0?'#ef4444':(stock<p.low_stock_threshold?'#f59e0b':'#10b981')}">${badge}</div>`;
+     list.appendChild(a);
+   })
+ })
+}
+document.getElementById('apply').addEventListener('click',fetchItems);
+window.addEventListener('load',fetchItems)
+</script>
+</body>
+</html>

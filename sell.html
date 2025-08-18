@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sell / Request Pickup · Shree Daneshwari Traber</title>
+<style>
+  body{margin:0;font-family:Inter,system-ui;background:#0a0f1c;color:#e5e7eb}
+  header{position:sticky;top:0;background:rgba(10,15,28,.7);backdrop-filter:blur(10px);border-bottom:1px solid #1f2937}
+  .nav{display:flex;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto;padding:14px 18px}
+  main{max-width:1000px;margin:20px auto;padding:0 18px}
+  .card{background:#0e162b;border:1px solid #1f2937;border-radius:14px;padding:16px}
+  input,select,button,textarea{background:#0a1223;border:1px solid #1e293b;border-radius:10px;color:#e5e7eb;padding:10px 12px;outline:none}
+  button{background:#e65100;border:0;color:#111;font-weight:700}
+  .list{display:grid;gap:8px;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav"><div><strong>Shree Daneshwari Traber</strong></div><nav><a href="/dashboard.html">Dashboard</a></nav></div>
+</header>
+<main>
+  <section class="card">
+    <h2>List surplus stock</h2>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
+      <input id="pname" placeholder="Product name">
+      <input id="brand" placeholder="Brand">
+      <input id="grade" placeholder="Grade">
+      <input id="qty" type="number" placeholder="Quantity">
+      <select id="unit"><option value="bags">Bags</option><option value="tons">Tons</option></select>
+      <input id="price" type="number" placeholder="Expected price (optional)">
+      <input id="loc" placeholder="Location">
+      <input id="pin" placeholder="Pincode">
+      <textarea id="desc" placeholder="Description" style="grid-column:1/-1"></textarea>
+      <button id="submit" style="grid-column:1/-1">Submit for Approval</button>
+    </div>
+  </section>
+  <section class="card" style="margin-top:16px">
+    <h3>Your listings</h3>
+    <div id="listings" class="list"></div>
+  </section>
+</main>
+<script>
+let csrf='';
+const refresh=()=>fetch('/api/listings.php').then(r=>r.json()).then(d=>{csrf=d.csrf_token||'';const list=document.getElementById('listings');list.innerHTML='';(d.items||[]).forEach(l=>{const row=document.createElement('div');row.style.border='1px solid #1f2937';row.style.padding='10px';row.style.borderRadius='10px';row.innerHTML=`<div>${l.product_name} · ${l.quantity} ${l.unit}</div><div>${l.status}</div>`;list.appendChild(row)})}).catch(()=>location.href='/signin.html')
+document.getElementById('submit').addEventListener('click',()=>{
+  const fd=new URLSearchParams({action:'create', product_name:pname.value, brand:brand.value, grade:grade.value, quantity:qty.value, unit:unit.value, price_expected:price.value, location:loc.value, pincode:pin.value, description:desc.value, csrf_token:csrf})
+  fetch('/api/listings.php',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:fd}).then(()=>refresh())
+})
+refresh()
+</script>
+</body>
+</html>

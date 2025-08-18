@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · Shree Daneshwari Traber</title>
+<style>
+  :root{--brand:#e65100}
+  body{margin:0;font-family:Inter,system-ui;background:#0a0f1c;color:#e5e7eb}
+  header{position:sticky;top:0;background:rgba(10,15,28,.7);backdrop-filter:blur(10px);border-bottom:1px solid #1f2937}
+  .nav{display:flex;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto;padding:14px 18px}
+  main{max-width:1200px;margin:20px auto;padding:0 18px;display:grid;grid-template-columns:1fr;gap:16px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .card{background:#0e162b;border:1px solid #1f2937;border-radius:14px;padding:16px}
+  .stat{padding:12px;border-radius:12px;background:#0b1327;border:1px solid #1e293b}
+  input,select,button,textarea{background:#0a1223;border:1px solid #1e293b;border-radius:10px;color:#e5e7eb;padding:10px 12px;outline:none}
+  button{background:var(--brand);border:0;color:#111;font-weight:700}
+  .list{display:grid;gap:8px}
+  .row{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid #1f2937;padding:10px;border-radius:10px}
+  @media (max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav"><div><strong>Admin · Shree Daneshwari Traber</strong></div><nav><a href="/index.html">Site</a></nav></div>
+</header>
+<main>
+  <section class="grid">
+    <div class="stat"><div id="sales" style="font-size:24px;font-weight:800">₹ 0</div><div style="color:#94a3b8">Sales today</div></div>
+    <div class="stat"><div id="orders" style="font-size:24px;font-weight:800">0</div><div style="color:#94a3b8">Orders</div></div>
+    <div class="stat"><div id="low" style="font-size:24px;font-weight:800">0</div><div style="color:#94a3b8">Low stock</div></div>
+    <div class="stat"><div id="pending" style="font-size:24px;font-weight:800">0</div><div style="color:#94a3b8">Pending deliveries</div></div>
+  </section>
+
+  <section class="card">
+    <h3>Today's Appointments</h3>
+    <div id="appts" class="list"></div>
+  </section>
+  <section class="card">
+    <h3>Users</h3>
+    <div style="display:flex;gap:8px"><input id="uq" placeholder="Search users"><button id="usearch">Search</button><a href="/api/admin.php?action=export_users_csv" target="_blank">Export CSV</a></div>
+    <div id="users" class="list" style="margin-top:8px"></div>
+  </section>
+  <section class="card">
+    <h3>Orders</h3>
+    <div id="ordersList" class="list"></div>
+  </section>
+  <section class="card">
+    <h3>Inventory & Pricing</h3>
+    <div id="inv" class="list"></div>
+  </section>
+  <section class="card">
+    <h3>Listings Pending Approval</h3>
+    <div id="listings" class="list"></div>
+  </section>
+  <section class="card">
+    <h3>Support Tickets</h3>
+    <div id="tickets" class="list"></div>
+  </section>
+</main>
+<script>
+let csrf=''
+const money=x=>'₹ '+Number(x||0).toFixed(2)
+const get=(action)=>fetch('/api/admin.php?action='+action).then(r=>r.json())
+const post=(action,body)=>fetch('/api/admin.php',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(Object.assign({action, csrf_token:csrf}, body||{}))}).then(r=>r.json())
+
+Promise.all([get('appointments_today'), get('users'), get('orders'), get('listings_pending'), get('tickets_open'), get('kpis'), get('products')]).then(([a,u,o,l,t,k,p])=>{
+  csrf=a.csrf_token||u.csrf_token||o.csrf_token||l.csrf_token||t.csrf_token||''
+  if(k && k.items){document.getElementById('sales').textContent=money(k.items.sales_today||0);document.getElementById('orders').textContent=k.items.orders_today||0;document.getElementById('low').textContent=k.items.low_stock||0;document.getElementById('pending').textContent=k.items.pending_deliveries||0}
+  const ap=document.getElementById('appts'); (a.items||[]).forEach(x=>{const row=document.createElement('div'); row.className='row'; row.innerHTML=`<div>${x.title} · ${x.type}</div><div>${x.scheduled_at}</div><div>${x.status}</div>`; ap.appendChild(row)})
+  const us=document.getElementById('users'); (u.items||[]).forEach(x=>{const row=document.createElement('div'); row.className='row'; row.innerHTML=`<div>${x.name} · ${x.email}</div><div>${x.role}</div><div>${x.is_active?'Active':'Inactive'}</div><button data-id="${x.id}" data-act="${x.is_active?0:1}">${x.is_active?'Deactivate':'Activate'}</button>`; us.appendChild(row)})
+  document.getElementById('usearch').addEventListener('click',()=>{get('users&q='+encodeURIComponent(document.getElementById('uq').value)).then(d=>{us.innerHTML='';(d.items||[]).forEach(x=>{const row=document.createElement('div'); row.className='row'; row.innerHTML=`<div>${x.name} · ${x.email}</div><div>${x.role}</div><div>${x.is_active?'Active':'Inactive'}</div><button data-id="${x.id}" data-act="${x.is_active?0:1}">${x.is_active?'Deactivate':'Activate'}</button>`; us.appendChild(row)})})})
+  us.addEventListener('click',e=>{if(e.target.tagName==='BUTTON'){post('user_toggle_active',{id:e.target.dataset.id,is_active:e.target.dataset.act}).then(()=>location.reload())}})
+  const or=document.getElementById('ordersList'); (o.items||[]).forEach(x=>{const row=document.createElement('div'); row.className='row'; row.innerHTML=`<div>#${x.id} · ${x.status}</div><div>${money(x.grand_total)}</div><select data-oid="${x.id}"><option ${x.status==='pending'?'selected':''}>pending</option><option ${x.status==='confirmed'?'selected':''}>confirmed</option><option ${x.status==='packed'?'selected':''}>packed</option><option ${x.status==='dispatched'?'selected':''}>dispatched</option><option ${x.status==='delivered'?'selected':''}>delivered</option><option ${x.status==='returned'?'selected':''}>returned</option><option ${x.status==='cancelled'?'selected':''}>cancelled</option></select>`; or.appendChild(row)})
+  or.addEventListener('change',e=>{if(e.target.tagName==='SELECT'){post('order_status',{id:e.target.dataset.oid,status:e.target.value})}})
+  const ls=document.getElementById('listings'); (l.items||[]).forEach(x=>{const row=document.createElement('div'); row.className='row'; row.innerHTML=`<div>${x.product_name} · ${x.quantity} ${x.unit}</div><div>${x.created_at}</div><div><button data-id="${x.id}" data-ok="1">Approve</button> <button data-id="${x.id}" data-ok="0">Reject</button></div>`; ls.appendChild(row)})
+  ls.addEventListener('click',e=>{if(e.target.tagName==='BUTTON'){post(e.target.dataset.ok==='1'?'listing_approve':'listing_reject',{id:e.target.dataset.id}).then(()=>location.reload())}})
+  const ts=document.getElementById('tickets'); (t.items||[]).forEach(x=>{const row=document.createElement('div'); row.className='row'; row.innerHTML=`<div>${x.subject}</div><div>${x.status}</div><select data-id="${x.id}"><option ${x.status==='open'?'selected':''}>open</option><option ${x.status==='in_progress'?'selected':''}>in_progress</option><option ${x.status==='resolved'?'selected':''}>resolved</option><option ${x.status==='closed'?'selected':''}>closed</option></select>`; ts.appendChild(row)})
+  ts.addEventListener('change',e=>{if(e.target.tagName==='SELECT'){post('ticket_status',{id:e.target.dataset.id,status:e.target.value})}})
+  const inv=document.getElementById('inv'); (p.items||[]).forEach(x=>{const row=document.createElement('div'); row.className='row'; row.innerHTML=`<div>${x.brand} · ${x.name}</div><div>Stock <input type="number" style="width:100px" value="${x.stock_qty}" data-pid="${x.id}" data-type="stock"></div><div>Price <input type="number" style="width:120px" step="0.01" value="${x.price_inr}" data-pid="${x.id}" data-type="price"></div>`; inv.appendChild(row)})
+  inv.addEventListener('change',e=>{if(e.target.matches('input[data-type]')){const pid=e.target.dataset.pid; if(e.target.dataset.type==='stock'){post('inventory_update',{product_id:pid,stock_qty:e.target.value})} else {post('price_update',{product_id:pid,price_inr:e.target.value})}}})
+}).catch(()=>location.href='/signin.html')
+</script>
+</body>
+</html>

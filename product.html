@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product · Shree Daneshwari Traber</title>
+<style>
+  body{margin:0;font-family:Inter,system-ui;background:#0a0f1c;color:#e5e7eb}
+  header{position:sticky;top:0;background:rgba(10,15,28,.7);backdrop-filter:blur(10px);border-bottom:1px solid #1f2937}
+  .nav{display:flex;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto;padding:14px 18px}
+  main{max-width:1000px;margin:20px auto;padding:0 18px}
+  .card{background:#0e162b;border:1px solid #1f2937;border-radius:14px;padding:16px}
+  input,select,button{background:#0a1223;border:1px solid #1e293b;border-radius:10px;color:#e5e7eb;padding:10px 12px;outline:none}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:800px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div><strong>Shree Daneshwari Traber</strong></div>
+    <nav>
+      <a href="/catalog.html">Back to Catalog</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="row">
+    <div class="card">
+      <h2 id="name">Loading…</h2>
+      <div class="muted" id="meta"></div>
+      <div style="margin-top:10px">Price: <strong id="price"></strong></div>
+      <div id="stock" style="margin-top:6px;font-size:13px"></div>
+      <div style="margin-top:8px">
+        <label>Pincode ETA</label>
+        <div style="display:flex;gap:8px;margin-top:6px"><input id="pin" placeholder="Enter pincode"><button id="etaBtn">Check</button></div>
+        <div id="eta" style="margin-top:6px;color:#94a3b8"></div>
+      </div>
+      <div style="margin-top:12px">
+        <label>Quantity</label>
+        <div><input id="qty" type="number" min="1" value="10" style="width:120px"></div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button id="add" style="background:#e65100;border:0;color:#111;font-weight:700">Add to Cart</button>
+        <button id="wish">Add to Wishlist</button>
+        <a id="tech" target="_blank" rel="noopener">Tech Sheet</a>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Specifications</h3>
+      <div id="specs"></div>
+    </div>
+  </div>
+</main>
+<script>
+const u=new URL(location.href);const id=parseInt(u.searchParams.get('id')||'0',10)
+let csrf=''
+fetch(`/api/product_detail.php?id=${id}`).then(r=>r.json()).then(d=>{
+  const p=d.product; if(!p){document.getElementById('name').textContent='Not found';return}
+  document.getElementById('name').textContent=`${p.brand} · ${p.name}`
+  document.getElementById('meta').textContent=`${p.grade} · ${p.option_type}`
+  document.getElementById('price').textContent='₹ '+parseFloat(p.price_inr).toFixed(2)
+  const stock=p.stock_qty??0; const badge=stock<=0?'Out of stock':(stock<p.low_stock_threshold?'Low stock':'In stock');
+  document.getElementById('stock').textContent=badge; document.getElementById('stock').style.color=stock<=0?'#ef4444':(stock<p.low_stock_threshold?'#f59e0b':'#10b981')
+  document.getElementById('tech').href=p.tech_sheet_url||'#'
+  document.getElementById('specs').textContent=p.specs||'—'
+})
+fetch('/api/cart_get.php').then(r=>r.json()).then(d=>{csrf=d.csrf_token||''}).catch(()=>{})
+document.getElementById('etaBtn').addEventListener('click',()=>{
+  const pc=document.getElementById('pin').value.trim(); if(!pc) return;
+  fetch(`/api/pincode_eta.php?pincode=${encodeURIComponent(pc)}`).then(r=>r.json()).then(d=>{document.getElementById('eta').textContent=`Estimated delivery: ${d.eta_days} days`})
+})
+document.getElementById('add').addEventListener('click',()=>{
+  fetch('/api/cart_add.php', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:new URLSearchParams({product_id:id, quantity:document.getElementById('qty').value, csrf_token:csrf})}).then(r=>r.json()).then(d=>{alert(d.ok?'Added to cart':'Login required')})
+})
+document.getElementById('wish').addEventListener('click',()=>{
+  fetch('/api/wishlist.php', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:new URLSearchParams({action:'add', product_id:id, csrf_token:csrf})}).then(r=>r.json()).then(d=>{alert(d.ok?'Added to wishlist':'Login required')})
+})
+</script>
+</body>
+</html>

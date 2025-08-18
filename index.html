@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shree Daneshwari Traber · Cement Shop</title>
+<style>
+  :root{--brand:#e65100;--dark:#0f172a;--muted:#64748b;--bg:#0b1020;--card:#0e162b;--success:#10b981;--danger:#ef4444}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial;color:#e2e8f0;background:linear-gradient(120deg,#0b1020,#0a0f1c)}
+  header{position:sticky;top:0;z-index:50;background:rgba(10,15,28,.7);backdrop-filter:blur(10px);border-bottom:1px solid #1f2937}
+  .nav{display:flex;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto;padding:14px 18px}
+  .logo{display:flex;gap:10px;align-items:center}
+  .logo .dot{width:10px;height:10px;border-radius:50%;background:var(--brand);box-shadow:0 0 12px var(--brand)}
+  .nav a{color:#e2e8f0;text-decoration:none;margin:0 10px;opacity:.9}
+  .nav a:hover{opacity:1;color:#fff}
+  .cta{background:var(--brand);padding:8px 14px;border-radius:10px;color:#111 !important;font-weight:600;box-shadow:0 10px 20px rgba(230,81,0,.2);transition:transform .2s}
+  .cta:hover{transform:translateY(-2px)}
+  .hero{max-width:1200px;margin:40px auto;display:grid;grid-template-columns:1.2fr .8fr;gap:28px;padding:0 18px}
+  .card{background:var(--card);border:1px solid #1f2937;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.25);overflow:hidden}
+  .pad{padding:22px}
+  .title{font-size:42px;margin:0 0 10px;line-height:1.1}
+  .muted{color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .stat{padding:16px;border-radius:12px;background:#0b1327;border:1px solid #1e293b}
+  .stat .n{font-size:28px;font-weight:800}
+  .reveal{opacity:0;transform:translateY(10px);transition:opacity .5s ease,transform .5s ease}
+  .reveal.show{opacity:1;transform:none}
+  .search{display:flex;gap:10px}
+  input,select,button{background:#0a1223;border:1px solid #1e293b;border-radius:10px;color:#e5e7eb;padding:10px 12px;outline:none}
+  button{cursor:pointer}
+  .list{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
+  .p{border:1px solid #1f2937;border-radius:14px;padding:12px;background:#0b1327;transition:transform .2s}
+  .p:hover{transform:translateY(-2px)}
+  .stock{font-size:12px}
+  .toast{position:fixed;right:14px;bottom:14px;padding:12px 16px;background:#0a1223;border:1px solid #1f2937;border-radius:12px;opacity:0;transform:translateY(8px);transition:all .3s}
+  .toast.show{opacity:1;transform:none}
+  footer{max-width:1200px;margin:40px auto 80px;padding:0 18px;color:#94a3b8}
+  .actions a{margin-right:10px}
+  @media (max-width:980px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.list{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:600px){.grid{grid-template-columns:1fr}.list{grid-template-columns:1fr}.title{font-size:32px}}
+</style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="logo"><div class="dot"></div><strong>Shree Daneshwari Traber</strong></div>
+      <nav>
+        <a href="/index.html">Home</a>
+        <a href="/catalog.html">Catalog</a>
+        <a href="/sell.html">Sell</a>
+        <a href="/support.html">Support</a>
+        <a id="authLink" href="/signin.html" class="cta">Sign In</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="hero">
+    <section class="card pad reveal">
+      <h1 class="title">Premium cement. Fast delivery. Trusted service.</h1>
+      <p class="muted">Discover top brands and grades with transparent pricing, live stock, and delivery ETAs by pincode.</p>
+      <div class="search" style="margin-top:16px">
+        <input id="q" placeholder="Search brand, grade…" />
+        <select id="grade"><option value="">All grades</option><option>OPC 53</option><option>OPC 43</option><option>PPC</option></select>
+        <button id="go">Search</button>
+      </div>
+      <div id="results" class="list"></div>
+    </section>
+    <aside class="card pad reveal">
+      <div class="grid">
+        <div class="stat"><div class="n" id="st1">0</div><div class="muted">Orders delivered</div></div>
+        <div class="stat"><div class="n" id="st2">0</div><div class="muted">Pincodes served</div></div>
+        <div class="stat"><div class="n" id="st3">0</div><div class="muted">Active SKUs</div></div>
+      </div>
+      <div class="actions" style="margin-top:18px">
+        <a class="cta" href="/signup.html">Create account</a>
+        <a class="cta" style="background:#0ea5e9;color:#071521" href="/dashboard.html">Dashboard</a>
+      </div>
+      <div style="margin-top:12px" class="muted">Need help? <a href="/support.html">Support Center</a> · <a href="/sell.html">Sell stock</a></div>
+    </aside>
+  </main>
+
+  <footer>
+    <div>© <span id="year"></span> Shree Daneshwari Traber · <a href="/admin/admin_dashboard.html">Admin</a></div>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+const toast=(m)=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+const inView=()=>{document.querySelectorAll('.reveal').forEach(el=>{const r=el.getBoundingClientRect();if(r.top<window.innerHeight-40)el.classList.add('show')})}
+window.addEventListener('scroll',inView);window.addEventListener('load',inView)
+document.getElementById('year').textContent=new Date().getFullYear()
+
+// Counters
+const animateNum=(id,to)=>{const el=document.getElementById(id);let n=0;const step=Math.max(1,Math.floor(to/40));const i=setInterval(()=>{n+=step;if(n>=to){n=to;clearInterval(i)}el.textContent=n.toLocaleString()},30)}
+setTimeout(()=>{animateNum('st1',1240);animateNum('st2',320);animateNum('st3',58)},400)
+
+// Auth link state
+fetch('/api/cart_get.php').then(r=>r.json()).then(d=>{if(d.cart){document.getElementById('authLink').textContent='Account';document.getElementById('authLink').href='/dashboard.html'}}).catch(()=>{})
+
+// Search
+const go=()=>{
+  const q=document.getElementById('q').value.trim();
+  const grade=document.getElementById('grade').value;
+  fetch(`/api/catalog_search.php?q=${encodeURIComponent(q)}&grade=${encodeURIComponent(grade)}`).then(r=>r.json()).then(d=>{
+    const list=document.getElementById('results');
+    list.innerHTML='';
+    (d.items||[]).forEach(p=>{
+      const stock=p.stock_qty==null?0:parseInt(p.stock_qty,10);
+      const level=stock<=0?'Out of stock':(stock<p.low_stock_threshold?'Low stock':'In stock');
+      const color=stock<=0?'var(--danger)':(stock<p.low_stock_threshold?'#f59e0b':'var(--success)');
+      const el=document.createElement('a');
+      el.className='p'; el.href=`/product.html?id=${p.id}`; el.innerHTML=`<div style="font-weight:700;margin-bottom:6px">${p.brand} · ${p.name}</div><div class="muted">${p.grade} · ${p.option_type}</div><div style="margin-top:6px">₹ ${parseFloat(p.price_inr).toFixed(2)}</div><div class="stock" style="color:${color}">${level}</div>`;
+      list.appendChild(el);
+    });
+    if(!(d.items||[]).length){toast('No results')}
+  })
+}
+document.getElementById('go').addEventListener('click',go)
+</script>
+</body>
+</html>
