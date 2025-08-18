@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support · Shree Daneshwari Traber</title>
+<style>
+  body{margin:0;font-family:Inter,system-ui;background:#0a0f1c;color:#e5e7eb}
+  header{position:sticky;top:0;background:rgba(10,15,28,.7);backdrop-filter:blur(10px);border-bottom:1px solid #1f2937}
+  .nav{display:flex;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto;padding:14px 18px}
+  main{max-width:1000px;margin:20px auto;padding:0 18px}
+  .card{background:#0e162b;border:1px solid #1f2937;border-radius:14px;padding:16px}
+  .faq{border:1px solid #1f2937;border-radius:10px;padding:10px;margin:8px 0}
+  input,textarea,button{background:#0a1223;border:1px solid #1e293b;border-radius:10px;color:#e5e7eb;padding:10px 12px;outline:none}
+  button{background:#e65100;border:0;color:#111;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav"><div><strong>Shree Daneshwari Traber</strong></div><nav><a href="/catalog.html">Catalog</a></nav></div>
+</header>
+<main>
+  <section class="card">
+    <h2>Support Center</h2>
+    <p>WhatsApp: <a href="https://wa.me/919999999999" target="_blank" rel="noopener">Chat</a> · Call: <a href="tel:+919999999999">+91 99999 99999</a></p>
+    <h3>FAQs</h3>
+    <div id="faqs"></div>
+  </section>
+  <section class="card" style="margin-top:16px">
+    <h3>Contact us</h3>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
+      <input id="email" placeholder="Email">
+      <input id="phone" placeholder="Phone">
+      <input id="subject" placeholder="Subject" style="grid-column:1/-1">
+      <textarea id="message" placeholder="Message" style="grid-column:1/-1"></textarea>
+      <button id="send" style="grid-column:1/-1">Send</button>
+      <div id="msg" style="grid-column:1/-1;color:#94a3b8"></div>
+    </div>
+  </section>
+  
+</main>
+<script>
+fetch('/api/faqs.json').then(r=>r.json()).then(d=>{const wrap=document.getElementById('faqs');(d.items||[]).forEach(f=>{const el=document.createElement('div');el.className='faq';el.innerHTML=`<strong>${f.question}</strong><div style="color:#94a3b8">${f.answer}</div>`;wrap.appendChild(el)})}).catch(()=>{})
+document.getElementById('send').addEventListener('click',()=>{
+  const fd=new URLSearchParams({subject:subject.value,message:message.value,contact_email:email.value,contact_phone:phone.value,priority:'medium'})
+  fetch('/api/tickets.php',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:fd}).then(r=>r.json()).then(d=>{document.getElementById('msg').textContent=d.ok?'Sent! We will reach out.':(d.error||'Failed')})
+})
+</script>
+</body>
+</html>

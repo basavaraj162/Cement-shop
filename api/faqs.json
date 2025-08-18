@@ -1,0 +1,7 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/../config.php';
+$pdo = db();
+$rows = $pdo->query('SELECT question, answer FROM faqs WHERE is_active = 1')->fetchAll();
+jsonResponse(['items' => $rows]);
+?>

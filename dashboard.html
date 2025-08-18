@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · Shree Daneshwari Traber</title>
+<style>
+  :root{--brand:#e65100}
+  body{margin:0;font-family:Inter,system-ui;background:#0a0f1c;color:#e5e7eb}
+  header{position:sticky;top:0;background:rgba(10,15,28,.7);backdrop-filter:blur(10px);border-bottom:1px solid #1f2937}
+  .nav{display:flex;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto;padding:14px 18px}
+  main{max-width:1200px;margin:20px auto;padding:0 18px;display:grid;grid-template-columns:300px 1fr;gap:16px}
+  .card{background:#0e162b;border:1px solid #1f2937;border-radius:14px;padding:16px}
+  input,select,button,textarea{background:#0a1223;border:1px solid #1e293b;border-radius:10px;color:#e5e7eb;padding:10px 12px;outline:none}
+  button.cta{background:var(--brand);border:0;color:#111;font-weight:700}
+  .list{display:grid;gap:8px}
+  .row{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid #1f2937;padding:10px;border-radius:10px}
+  @media (max-width:980px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div><strong>Shree Daneshwari Traber</strong></div>
+    <nav>
+      <a href="/catalog.html">Catalog</a>
+      <form id="logoutForm" style="display:inline"><button id="logoutBtn">Logout</button></form>
+    </nav>
+  </div>
+</header>
+<main>
+  <aside class="card">
+    <h3>Profile</h3>
+    <div style="display:grid;gap:8px">
+      <input id="name" placeholder="Full name">
+      <input id="phone" placeholder="Phone">
+      <input id="gstin" placeholder="GSTIN (optional)">
+      <button id="saveProfile" class="cta">Save</button>
+    </div>
+    <h3 style="margin-top:16px">Change Password</h3>
+    <div style="display:grid;gap:8px">
+      <input id="cpw" placeholder="Current password" type="password">
+      <input id="npw" placeholder="New password" type="password">
+      <button id="savePw">Change</button>
+    </div>
+  </aside>
+  <section class="card">
+    <h3>Cart</h3>
+    <div id="cart" class="list"></div>
+    <div id="totals" style="margin-top:8px"></div>
+    <h3 style="margin-top:16px">Addresses</h3>
+    <div id="addresses" class="list"></div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px" id="addrForm">
+      <input id="aname" placeholder="Name">
+      <input id="aphone" placeholder="Phone">
+      <input id="aline1" placeholder="Address line 1">
+      <input id="aline2" placeholder="Address line 2">
+      <input id="acity" placeholder="City">
+      <input id="astate" placeholder="State">
+      <input id="apin" placeholder="Pincode">
+      <button id="addAddr">Add Address</button>
+    </div>
+    <h3 style="margin-top:16px">Checkout</h3>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+      <select id="billSel"></select>
+      <select id="shipSel"></select>
+      <select id="pay"><option>COD</option><option>INVOICE</option></select>
+    </div>
+    <div style="margin-top:8px;display:flex;gap:8px"><input id="gst" placeholder="GSTIN (invoice)" style="flex:1"><button id="place" class="cta">Place Order</button></div>
+
+    <h3 style="margin-top:16px">Appointments</h3>
+    <div id="appts" class="list"></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px">
+      <select id="atype"><option value="site_visit">Site Visit</option><option value="consultation">Consultation</option><option value="delivery">Delivery</option></select>
+      <input id="atitle" placeholder="Title">
+      <input id="atime" type="datetime-local">
+      <button id="book">Book</button>
+    </div>
+
+    <h3 style="margin-top:16px">Support Tickets</h3>
+    <div id="tickets" class="list"></div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px">
+      <input id="tsub" placeholder="Subject"><input id="tmail" placeholder="Email">
+      <input id="tphone" placeholder="Phone"><textarea id="tmsg" placeholder="Message"></textarea>
+      <button id="tcreate">Create Ticket</button>
+    </div>
+
+    <h3 style="margin-top:16px">Orders</h3>
+    <div id="orders" class="list"></div>
+
+    <h3 style="margin-top:16px">Wishlist</h3>
+    <div id="wish" class="list"></div>
+  </section>
+</main>
+<script>
+let csrf=''
+const toast=(m)=>{let t=document.getElementById('toast'); if(!t){t=document.createElement('div'); t.id='toast'; t.style.cssText='position:fixed;right:14px;bottom:14px;padding:12px 16px;background:#0a1223;border:1px solid #1f2937;border-radius:12px;opacity:0;transform:translateY(8px);transition:all .3s;z-index:9999'; document.body.appendChild(t);} t.textContent=m; t.style.opacity='1'; t.style.transform='none'; setTimeout(()=>{t.style.opacity='0'; t.style.transform='translateY(8px)';},2200)}
+const fmt=x=>'₹ '+Number(x||0).toFixed(2)
+const refreshCart=()=>fetch('/api/cart_get.php').then(r=>r.json()).then(d=>{
+  csrf=d.csrf_token||'';
+  const list=document.getElementById('cart'); list.innerHTML='';
+  (d.cart.items||[]).forEach(it=>{
+    const row=document.createElement('div'); row.className='row';
+    row.innerHTML=`<div>${it.brand} · ${it.name}</div><div>x <input style="width:80px" type="number" min="0" value="${it.quantity}" data-p="${it.product_id}"></div><div>${fmt(it.line_total)}</div>`
+    list.appendChild(row)
+  })
+  document.getElementById('totals').textContent=`Subtotal ${fmt(d.cart.subtotal)} · Tax ${fmt(d.cart.tax)} · Total ${fmt(d.cart.grand_total)}`
+}).catch(()=>location.href='/signin.html')
+
+const updateQty=(pid,val)=>fetch('/api/cart_update.php',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({product_id:pid, quantity:val, csrf_token:csrf})}).then(()=>refreshCart())
+
+document.addEventListener('change',e=>{if(e.target.matches('input[type=number][data-p]')){updateQty(e.target.dataset.p,e.target.value)}})
+
+const refreshAddrs=()=>fetch('/api/addresses.php').then(r=>r.json()).then(d=>{
+  csrf=d.csrf_token||''; const wrap=document.getElementById('addresses'); wrap.innerHTML='';
+  const billSel=document.getElementById('billSel'); const shipSel=document.getElementById('shipSel'); billSel.innerHTML=''; shipSel.innerHTML='';
+  ;(d.items||[]).forEach(a=>{
+    const div=document.createElement('div'); div.className='row'; div.innerHTML=`<div>${a.name}, ${a.line1}, ${a.city} ${a.pincode}</div><div>${a.phone}</div>`; wrap.appendChild(div)
+    const opt=new Option(`${a.name} · ${a.city}`, a.id); billSel.add(opt.cloneNode(true)); shipSel.add(new Option(`${a.name} · ${a.city}`, a.id))
+  })
+})
+
+document.getElementById('addAddr').addEventListener('click',()=>{
+  const fd=new URLSearchParams({action:'create', name:aname.value, line1:aline1.value, line2:aline2.value, city:acity.value, state:astate.value, pincode:apin.value, phone:aphone.value, is_default_billing:0, is_default_shipping:0, csrf_token:csrf})
+  fetch('/api/addresses.php',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:fd}).then(()=>{toast('Address added'); refreshAddrs()})
+})
+
+document.getElementById('place').addEventListener('click',()=>{
+  const fd=new URLSearchParams({payment_method:document.getElementById('pay').value, gstin:document.getElementById('gst').value, billing_address_id:document.getElementById('billSel').value, shipping_address_id:document.getElementById('shipSel').value, csrf_token:csrf})
+  fetch('/api/order_place.php',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:fd}).then(r=>r.json()).then(d=>{if(d.ok){toast('Order placed'); refreshOrders()} else toast(d.error||'Failed')})
+})
+
+const refreshAppts=()=>fetch('/api/appointments.php').then(r=>r.json()).then(d=>{
+  csrf=d.csrf_token||csrf; const list=document.getElementById('appts'); list.innerHTML='';
+  (d.items||[]).forEach(a=>{const row=document.createElement('div'); row.className='row'; row.innerHTML=`<div>${a.title} · ${a.type}</div><div>${a.scheduled_at}</div><div>${a.status}</div><div><button data-id="${a.id}" data-act="reschedule">Reschedule</button> <button data-id="${a.id}" data-act="cancel">Cancel</button></div>`; list.appendChild(row)})
+})
+
+document.getElementById('book').addEventListener('click',()=>{
+  const fd=new URLSearchParams({action:'create', type:atype.value, title:atitle.value, scheduled_at:atime.value, csrf_token:csrf})
+  fetch('/api/appointments.php',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:fd}).then(()=>{toast('Appointment booked'); refreshAppts()})
+})
+
+document.getElementById('appts').addEventListener('click',e=>{
+  if(e.target.tagName==='BUTTON'){
+    const id=e.target.dataset.id; const act=e.target.dataset.act;
+    let body={action:act,id,csrf_token:csrf};
+    if(act==='reschedule'){const when=prompt('New date/time (YYYY-MM-DD HH:MM)'); if(!when) return; body={action:'reschedule',id,scheduled_at:when,csrf_token:csrf}}
+    fetch('/api/appointments.php',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)}).then(()=>{toast('Updated'); refreshAppts()})
+  }
+})
+
+const refreshTickets=()=>fetch('/api/tickets.php').then(r=>r.json()).then(d=>{
+  const list=document.getElementById('tickets'); list.innerHTML='';
+  (d.items||[]).forEach(t=>{const row=document.createElement('div'); row.className='row'; row.innerHTML=`<div>${t.subject}</div><div>${t.status}</div><div>${t.created_at}</div>`; list.appendChild(row)})
+})
+
+document.getElementById('tcreate').addEventListener('click',()=>{
+  const fd=new URLSearchParams({subject:tsub.value, message:tmsg.value, contact_email:tmail.value, contact_phone:tphone.value, priority:'medium'})
+  fetch('/api/tickets.php',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:fd}).then(()=>{toast('Ticket created'); refreshTickets()})
+})
+
+const refreshOrders=()=>fetch('/api/orders.php').then(r=>r.json()).then(d=>{
+  const list=document.getElementById('orders'); list.innerHTML='';
+  (d.items||[]).forEach(o=>{const row=document.createElement('div'); row.className='row'; const inv=o.invoice?`<a href="/api/invoice_download.php?order_id=${o.id}">Invoice</a>`:''; row.innerHTML=`<div>#${o.id}</div><div>${o.status}</div><div>₹ ${Number(o.grand_total).toFixed(2)}</div><div>${inv}</div>`; list.appendChild(row)})
+})
+
+const refreshWishlist=()=>fetch('/api/wishlist.php').then(r=>r.json()).then(d=>{const wrap=document.getElementById('wish'); wrap.innerHTML=''; (d.items||[]).forEach(w=>{const row=document.createElement('div'); row.className='row'; row.innerHTML=`<div>${w.brand} · ${w.name} (${w.grade})</div><div>₹ ${Number(w.price_inr).toFixed(2)}</div>`; wrap.appendChild(row)})})
+
+document.getElementById('saveProfile').addEventListener('click',()=>{
+  const fd=new URLSearchParams({name:name.value, phone:phone.value, gstin:gstin.value, csrf_token:csrf})
+  fetch('/api/profile_update.php',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:fd}).then(r=>r.json()).then(d=>{toast(d.ok?'Profile saved':'Failed')})
+})
+document.getElementById('savePw').addEventListener('click',()=>{
+  const fd=new URLSearchParams({current_password:cpw.value, new_password:npw.value, csrf_token:csrf})
+  fetch('/api/password_change.php',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:fd}).then(r=>r.json()).then(d=>{toast(d.ok?'Password changed':'Failed')})
+})
+
+document.getElementById('logoutBtn').addEventListener('click',(e)=>{e.preventDefault(); fetch('/api/auth_logout.php',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({csrf_token:csrf})}).then(()=>location.href='/signin.html')})
+
+Promise.all([refreshCart(),refreshAddrs(),refreshAppts(),refreshTickets(),refreshOrders(),refreshWishlist()])
+</script>
+</body>
+</html>
