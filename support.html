@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Support — Shree Daneshwari Traber</title>
+    <style>
+        :root{--brand:#0f766e;--muted:#6b7280;--bg:#f8fafc;--card:#fff}
+        body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Ubuntu,Helvetica,Arial;background:var(--bg)}
+        .wrap{max-width:900px;margin:20px auto;padding:0 16px}
+        .card{background:var(--card);border:1px solid #e5e7eb;border-radius:12px;padding:12px;box-shadow:0 6px 20px rgba(2,6,23,.06)}
+        input,textarea{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:10px}
+        .btn{background:var(--brand);color:#fff;border:none;padding:12px;border-radius:12px;cursor:pointer}
+        a{color:var(--brand)}
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="card">
+            <div style="font-weight:800">FAQs</div>
+            <details><summary>What areas do you serve?</summary><div>We deliver across major pincodes. Try the ETA checker on product pages.</div></details>
+            <details><summary>How do I request an invoice?</summary><div>Select "Request Invoice" during checkout and provide GSTIN.</div></details>
+            <details><summary>Can retailers list surplus stock?</summary><div>Yes. Use the Sell page and our team will approve.</div></details>
+        </div>
+        <div class="card" style="margin-top:12px">
+            <div style="font-weight:800">Contact us</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
+                <input id="sub" placeholder="Subject" />
+                <input id="phone" placeholder="Phone (optional)" />
+                <textarea id="msg" rows="4" placeholder="Your message"></textarea>
+                <button class="btn" style="grid-column:1/-1" onclick="submitTicket()">Submit Ticket</button>
+                <div style="grid-column:1/-1;color:var(--muted)"><a href="https://wa.me/919999999999" target="_blank">WhatsApp</a> · <a href="tel:+919999999999">Call us</a></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const api=(p,o={})=>fetch(p,Object.assign({credentials:'include'},o)).then(r=>r.json());
+        let csrf='';
+        async function boot(){ const b=await api('api/bootstrap.php'); csrf=b.csrf; }
+        async function submitTicket(){ const fd=new FormData(); fd.append('csrf_token',csrf); fd.append('subject',document.getElementById('sub').value); fd.append('message',document.getElementById('msg').value); const r=await api('api/support.php',{method:'POST',body:fd}); alert(r.error||r.message); }
+        boot();
+    </script>
+</body>
+</html>
+

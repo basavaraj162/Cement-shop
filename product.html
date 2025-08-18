@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Product — Shree Daneshwari Traber</title>
+    <style>
+        :root{--brand:#0f766e;--muted:#6b7280;--card:#fff;--bg:#f8fafc}
+        body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Ubuntu,Helvetica,Arial;background:var(--bg)}
+        .wrap{max-width:1000px;margin:20px auto;padding:0 16px}
+        .card{background:var(--card);border:1px solid #e5e7eb;border-radius:14px;padding:16px;box-shadow:0 6px 22px rgba(2,6,23,.06)}
+        .title{font-size:24px;font-weight:800}
+        .price{font-weight:800;color:var(--brand);font-size:22px}
+        .badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px}
+        .ok{background:#16a34a15;color:#16a34a}.low{background:#eab30815;color:#eab308}.out{background:#ef444415;color:#ef4444}
+        .btn{background:var(--brand);color:#fff;padding:12px 16px;border-radius:12px;border:none;cursor:pointer}
+        .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+        @media (max-width:820px){.row{grid-template-columns:1fr}}
+    </style>
+    </head>
+<body>
+    <div class="wrap row">
+        <div class="card">
+            <div id="name" class="title">Loading...</div>
+            <div id="brand" style="color:var(--muted);margin:6px 0"></div>
+            <div style="display:flex;gap:10px;align-items:center;margin:8px 0">
+                <div id="price" class="price">₹0.00</div>
+                <div id="stock"></div>
+            </div>
+            <div id="desc" style="margin:10px 0;color:var(--muted)"></div>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:12px">
+                <input type="number" id="qty" value="10" min="1" style="width:100px;padding:10px;border:1px solid #d1d5db;border-radius:10px" />
+                <button class="btn" id="add">Add to Cart</button>
+                <button class="btn" id="wish">❤ Save</button>
+                <a id="tech" href="#" target="_blank" style="margin-left:auto">Download Tech Sheet</a>
+            </div>
+        </div>
+        <div class="card">
+            <div style="font-weight:700;margin-bottom:6px">Delivery ETA</div>
+            <div style="display:flex;gap:8px">
+                <input id="pin" placeholder="Enter pincode" style="flex:1;padding:10px;border:1px solid #d1d5db;border-radius:10px" />
+                <button class="btn" id="check">Check</button>
+            </div>
+            <div id="eta" style="margin-top:10px;color:var(--muted)">Enter pincode to estimate.</div>
+        </div>
+    </div>
+    <script>
+        let csrf='';
+        const id = new URLSearchParams(location.search).get('id');
+        const api=(p,o={})=>fetch(p,Object.assign({credentials:'include'},o)).then(r=>r.json());
+        function b(stock,low){if(stock<=0) return '<span class="badge out">Out</span>'; if(stock<=low) return '<span class="badge low">Low</span>'; return '<span class="badge ok">In Stock</span>'}
+        async function boot(){ const boot=await api('api/bootstrap.php'); csrf=boot.csrf; const r=await api('api/product_detail.php?id='+id); const p=r.product; document.getElementById('name').textContent=p.name; document.getElementById('brand').textContent=p.brand+(p.grade?(' · '+p.grade):''); document.getElementById('price').textContent='₹'+p.price_sale.toFixed(2); document.getElementById('desc').textContent=p.description||''; document.getElementById('stock').innerHTML=b(p.stock_qty||0,p.low_stock_threshold||10); document.getElementById('tech').href=p.tech_sheet_url||'#'; }
+        document.getElementById('check').onclick=async ()=>{ const pin=document.getElementById('pin').value.trim(); if(!pin){return} const r=await api('api/eta.php?pincode='+encodeURIComponent(pin)); if(r.error){ alert(r.error); return;} document.getElementById('eta').textContent='Estimated delivery in '+r.eta_days+' day(s) to '+(r.city? (r.city+', '):'')+(r.state||''); };
+        document.getElementById('add').onclick=async ()=>{ const fd=new FormData(); fd.append('csrf_token',csrf); fd.append('product_id',id); fd.append('qty',document.getElementById('qty').value); const res=await api('api/cart_add.php',{method:'POST',body:fd}); alert(res.error||res.message); };
+        document.getElementById('wish').onclick=async ()=>{ const fd=new FormData(); fd.append('csrf_token',csrf); fd.append('product_id',id); const r=await api('api/wishlist.php',{method:'POST',body:fd}); alert(r.error||r.message); };
+        boot();
+    </script>
+</body>
+</html>
+
