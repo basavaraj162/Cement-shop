@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shree Daneshwari Traber | Cement & Building Materials</title>
+  <meta name="description" content="Buy cement and building materials online from Shree Daneshwari Traber. Quality brands, transparent pricing, and doorstep delivery." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b0f14;           /* deep slate */
+      --panel:#111823;        /* card bg */
+      --muted:#1a2230;        /* surface */
+      --brand:#22c55e;        /* emerald */
+      --brand-2:#0ea5e9;      /* sky */
+      --text:#e5e7eb;         /* gray-200 */
+      --text-dim:#9ca3af;     /* gray-400 */
+      --warn:#f59e0b;         /* amber */
+      --danger:#ef4444;       /* red */
+      --radius:18px;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --shadow-sm:0 4px 18px rgba(0,0,0,.25);
+      --glass:rgba(255,255,255,.06);
+      --ring:0 0 0 2px rgba(34,197,94,.35),0 0 0 6px rgba(34,197,94,.18);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,Helvetica,sans-serif;
+      background:radial-gradient(1200px 600px at 80% -10%, rgba(14,165,233,.15), transparent 60%),
+                 radial-gradient(1000px 600px at -10% 10%, rgba(34,197,94,.12), transparent 60%),
+                 var(--bg);
+      color:var(--text);
+      line-height:1.45;
+      overflow-x:hidden;
+    }
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+    /* ---------- Header ---------- */
+    .header{
+      position:sticky;top:0;z-index:50;
+      backdrop-filter:saturate(140%) blur(8px);
+      background:linear-gradient(to bottom, rgba(11,15,20,.8), rgba(11,15,20,.35));
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .nav{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:180px 1fr auto;gap:14px;align-items:center;padding:14px 18px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.3px}
+    .brand-logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg, var(--brand), var(--brand-2));display:grid;place-items:center;box-shadow:var(--shadow-sm)}
+    .brand-logo svg{width:20px;height:20px}
+    .search{display:flex;gap:10px;align-items:center;background:var(--glass);border:1px solid rgba(255,255,255,.08);padding:8px 10px;border-radius:14px}
+    .search input{flex:1;background:transparent;border:0;outline:none;color:var(--text);font-size:14px}
+    .search button{border:0;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#0b0f14;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+    .nav-actions{display:flex;gap:10px}
+    .icon-btn{position:relative;border:1px solid rgba(255,255,255,.08);background:var(--glass);padding:10px;border-radius:12px;cursor:pointer;display:grid;place-items:center}
+    .badge{position:absolute;top:-6px;right:-6px;background:var(--warn);color:#111827;border-radius:999px;padding:2px 7px;font-size:11px;font-weight:800;border:2px solid #0b0f14}
+
+    /* ---------- Hero ---------- */
+    .hero{max-width:1200px;margin:26px auto;padding:0 18px;display:grid;grid-template-columns:1.2fr .8fr;gap:22px}
+    .hero-card{position:relative;overflow:hidden;border-radius:var(--radius);background:linear-gradient(160deg, #0d1622, #0b0f14 60%);border:1px solid rgba(255,255,255,.06)}
+    .hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:22px}
+    .hero .left{padding:36px;display:flex;flex-direction:column;gap:16px}
+    .headline{font-size:40px;line-height:1.1;margin:0}
+    .sub{color:var(--text-dim)}
+    .cta{display:flex;gap:12px;margin-top:10px}
+    .btn{display:inline-flex;align-items:center;gap:8px;border:0;padding:12px 16px;border-radius:12px;font-weight:700;cursor:pointer}
+    .btn-primary{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#0b0f14}
+    .btn-ghost{background:var(--glass);border:1px solid rgba(255,255,255,.08);color:var(--text)}
+    .hero .right{position:relative;display:grid;place-items:center;padding:12px}
+    .hero-ill{
+      position:relative;width:100%;height:100%;min-height:260px;border-radius:14px;background:radial-gradient(600px 220px at 60% 0%, rgba(34,197,94,.12), transparent 60%), #0b1220;border:1px solid rgba(255,255,255,.06);overflow:hidden
+    }
+    .hero-ill::after{content:"";position:absolute;inset:-40px;--s:120px;background:
+      conic-gradient(from 0deg, rgba(14,165,233,.12), transparent 30% 70%, rgba(34,197,94,.12)),
+      repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 2px, transparent 2px 12px);
+      filter:blur(10px);opacity:.8;animation:spin 18s linear infinite}
+    .hero-stats{position:absolute;bottom:14px;left:14px;display:flex;gap:10px}
+    .pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.10);padding:8px 10px;border-radius:999px;font-size:12px}
+
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* ---------- Categories scroller ---------- */
+    .section{max-width:1200px;margin:28px auto;padding:0 18px}
+    .section h2{margin:0 0 12px;font-size:22px}
+    .cat-row{display:flex;gap:12px;overflow:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+    .chip{scroll-snap-align:start;background:var(--muted);border:1px solid rgba(255,255,255,.08);padding:10px 14px;border-radius:999px;white-space:nowrap;cursor:pointer}
+    .chip.active{background:linear-gradient(135deg, rgba(34,197,94,.15), rgba(14,165,233,.15));border-color:rgba(255,255,255,.18)}
+
+    /* ---------- Product grid ---------- */
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    .card{background:var(--panel);border:1px solid rgba(255,255,255,.08);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-sm);display:flex;flex-direction:column}
+    .thumb{aspect-ratio:4/3;background:linear-gradient(135deg, #0b1220, #0c1522);display:grid;place-items:center;border-bottom:1px solid rgba(255,255,255,.06)}
+    .thumb svg{opacity:.9}
+    .card .body{padding:14px;display:flex;flex-direction:column;gap:8px}
+    .title{font-weight:700}
+    .price{display:flex;gap:8px;align-items:center}
+    .price .mrp{color:var(--text-dim);text-decoration:line-through;font-size:13px}
+    .actions{margin-top:auto;display:flex;gap:10px}
+    .qty{display:flex;align-items:center;gap:8px;background:var(--glass);border:1px solid rgba(255,255,255,.08);padding:6px 8px;border-radius:10px}
+    .qty button{border:0;background:transparent;color:var(--text);font-weight:900;font-size:16px;cursor:pointer}
+    .add{flex:1}
+
+    /* ---------- Cart panel ---------- */
+    .cart{position:fixed;inset:0 0 0 auto;width:min(420px,100%);background:#0d1420;border-left:1px solid rgba(255,255,255,.08);transform:translateX(100%);transition:.35s ease;box-shadow:var(--shadow)}
+    .cart.open{transform:translateX(0)}
+    .cart header{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid rgba(255,255,255,.1)}
+    .cart .list{max-height:calc(100% - 220px);overflow:auto;padding:12px}
+    .line{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;background:var(--panel);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px;margin-bottom:10px}
+    .line .qty-mini{display:flex;align-items:center;gap:6px}
+    .cart footer{position:absolute;bottom:0;left:0;right:0;padding:14px;border-top:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg, rgba(13,20,32,.6), rgba(13,20,32,1))}
+    .tot{display:flex;justify-content:space-between;margin:6px 0 12px}
+
+    /* ---------- Modal ---------- */
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:18px}
+    .modal.open{display:flex}
+    .modal .box{width:min(520px,100%);background:#0d1420;border:1px solid rgba(255,255,255,.08);border-radius:16px;box-shadow:var(--shadow)}
+    .box header{padding:14px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;align-items:center}
+    .box .content{padding:16px;display:grid;gap:10px}
+    .field{display:grid;gap:6px}
+    .field input{background:var(--muted);border:1px solid rgba(255,255,255,.1);padding:10px 12px;border-radius:10px;color:var(--text)}
+    .row{display:flex;gap:10px}
+
+    /* ---------- Footer ---------- */
+    footer.site{margin-top:40px;border-top:1px solid rgba(255,255,255,.08);background:linear-gradient(0deg, rgba(14,20,30,.7), transparent)}
+    .foot{max-width:1200px;margin:0 auto;padding:24px 18px;display:grid;grid-template-columns:1.2fr repeat(3,1fr);gap:16px}
+    .credits{grid-column:1/-1;color:var(--text-dim);font-size:13px;margin-top:10px}
+
+    /* ---------- Responsive ---------- */
+    @media (max-width:1000px){
+      .hero{grid-template-columns:1fr}
+      .hero-grid{grid-template-columns:1fr}
+      .nav{grid-template-columns:1fr auto;grid-template-areas:"brand actions" "search search"}
+      .brand{grid-area:brand}
+      .search{grid-area:search}
+      .nav-actions{grid-area:actions;justify-content:end}
+      .grid{grid-template-columns:repeat(2,1fr)}
+    }
+    @media (max-width:560px){
+      .headline{font-size:30px}
+      .grid{grid-template-columns:1fr}
+      .nav{padding:12px}
+      .hero{margin:16px auto}
+    }
+  </style>
+  <link rel="icon" href="data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3e%3clinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3e%3cstop stop-color='%2322c55e'/%3e%3cstop offset='1' stop-color='%230ea5e9'/%3e%3c/linearGradient%3e%3crect rx='18' width='100' height='100' fill='url(%23g)'/%3e%3cpath d='M15 70h70 M25 70V35l25-12 25 12v35' stroke='%230b0f14' stroke-width='8' fill='none'/%3e%3c/svg%3e"/>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <nav class="nav">
+      <a class="brand" href="#" aria-label="Shree Daneshwari Traber home">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 17h18" stroke="#0b0f14" stroke-width="2"/>
+            <path d="M6 17V7l6-3 6 3v10" stroke="#0b0f14" stroke-width="2"/>
+          </svg>
+        </span>
+        <span>Shree Daneshwari Traber</span>
+      </a>
+      <div class="search" role="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 21l-4.3-4.3" stroke="#9ca3af" stroke-width="2"/><circle cx="11" cy="11" r="7" stroke="#9ca3af" stroke-width="2"/></svg>
+        <input id="searchInput" type="search" placeholder="Search cement, steel, bricks, sand…" aria-label="Search products"/>
+        <button id="searchBtn">Search</button>
+      </div>
+      <div class="nav-actions">
+        <button class="icon-btn" id="loginBtn" title="Sign In">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 12a5 5 0 100-10 5 5 0 000 10z" stroke="#e5e7eb" stroke-width="2"/><path d="M4 22a8 8 0 1116 0" stroke="#e5e7eb" stroke-width="2"/></svg>
+        </button>
+        <button class="icon-btn" id="cartBtn" title="Cart">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 3h2l2 12h11l2-8H6" stroke="#e5e7eb" stroke-width="2"/></svg>
+          <span class="badge" id="cartCount">0</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-card hero-grid">
+      <div class="left">
+        <h1 class="headline">Quality Cement & Materials, <span style="background:linear-gradient(135deg,var(--brand),var(--brand-2));-webkit-background-clip:text;background-clip:text;color:transparent">Delivered Fast</span></h1>
+        <p class="sub">Bulk orders, retail packs, and site logistics––all in one place. Transparent pricing and assured brands.</p>
+        <div class="cta">
+          <button class="btn btn-primary" id="browseBtn">Browse Products</button>
+          <button class="btn btn-ghost" id="quoteBtn">Get a Quote</button>
+        </div>
+        <div class="hero-stats">
+          <span class="pill">✅ ISI/ISO Brands</span>
+          <span class="pill">🚚 Same‑day Dispatch*</span>
+          <span class="pill">📍 India-wide Delivery</span>
+        </div>
+      </div>
+      <div class="right">
+        <div class="hero-ill" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="section">
+    <h2>Shop by Category</h2>
+    <div class="cat-row" id="catRow">
+      <button class="chip active" data-cat="all">All</button>
+      <button class="chip" data-cat="cement">Cement</button>
+      <button class="chip" data-cat="steel">TMT Steel</button>
+      <button class="chip" data-cat="bricks">Bricks</button>
+      <button class="chip" data-cat="sand">Sand & Aggregates</button>
+      <button class="chip" data-cat="plaster">Plaster & Putty</button>
+      <button class="chip" data-cat="chem">Chemicals</button>
+      <button class="chip" data-cat="tiles">Tiles</button>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section class="section" id="products">
+    <h2>Featured Products</h2>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- Trust signals / CTA -->
+  <section class="section">
+    <div class="card" style="padding:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+      <div class="pill">🧮 Instant GST Invoice</div>
+      <div class="pill">💬 Order Support on WhatsApp</div>
+      <div class="pill">🔐 Secure Payments</div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site">
+    <div class="foot">
+      <div>
+        <div class="brand" style="margin-bottom:10px">
+          <span class="brand-logo" aria-hidden="true"></span>
+          <strong>Shree Daneshwari Traber</strong>
+        </div>
+        <p class="sub">Authorized distributor for leading cement and building material brands.</p>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <a href="#">About</a><br>
+        <a href="#">Careers</a><br>
+        <a href="#">Contact</a>
+      </div>
+      <div>
+        <h4>Help</h4>
+        <a href="#">Shipping & Delivery</a><br>
+        <a href="#">Returns & Refunds</a><br>
+        <a href="#">Terms & Privacy</a>
+      </div>
+      <div>
+        <h4>Get a Quote</h4>
+        <p class="sub">Send your BOQ or quantity—we’ll respond with the best rate.</p>
+        <button class="btn btn-primary" id="footerQuote">Request Quote</button>
+      </div>
+      <div class="credits">© <span id="year"></span> Shree Daneshwari Traber. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <!-- Cart Panel -->
+  <aside class="cart" id="cart">
+    <header>
+      <strong>Your Cart</strong>
+      <button class="icon-btn" id="closeCart" aria-label="Close cart">✕</button>
+    </header>
+    <div class="list" id="cartList"></div>
+    <footer>
+      <div class="tot"><span>Subtotal</span><strong id="subTot">₹0</strong></div>
+      <button class="btn btn-primary" style="width:100%" id="checkoutBtn">Checkout</button>
+      <p class="sub" style="margin-top:8px;font-size:12px">Shipping & taxes calculated at checkout.</p>
+    </footer>
+  </aside>
+
+  <!-- Auth Modal -->
+  <div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="box">
+      <header>
+        <strong id="authTitle">Sign in</strong>
+        <button class="icon-btn" id="closeAuth">✕</button>
+      </header>
+      <div class="content">
+        <div class="row">
+          <button class="btn btn-ghost" id="tabLogin">Login</button>
+          <button class="btn btn-ghost" id="tabRegister">Register</button>
+        </div>
+        <form id="authForm" class="content">
+          <div class="field">
+            <label>Email</label>
+            <input type="email" id="email" placeholder="you@example.com" required>
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" id="password" placeholder="••••••••" required>
+          </div>
+          <button class="btn btn-primary" type="submit">Continue</button>
+          <p class="sub" style="font-size:12px">Demo only – no data is sent anywhere.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --------- Demo data ---------
+    const PRODUCTS = [
+      {id:'cem-ultra', name:'UltraTech Cement OPC 53 Grade (50kg)', cat:'cement', price:445, mrp:480},
+      {id:'cem-acc',   name:'ACC Cement PPC (50kg)', cat:'cement', price:420, mrp:460},
+      {id:'cem-ram',   name:'Ramco Supergrade OPC 53 (50kg)', cat:'cement', price:438, mrp:470},
+      {id:'steel-8',   name:'TMT Steel Bar 8mm (Fe500D)', cat:'steel', price:93, mrp:105, unit:'/kg'},
+      {id:'steel-12',  name:'TMT Steel Bar 12mm (Fe550D)', cat:'steel', price:98, mrp:110, unit:'/kg'},
+      {id:'brick-red', name:'Red Clay Bricks (500 pcs)', cat:'bricks', price:5800, mrp:6400},
+      {id:'m-sand',    name:'M‑Sand (1 ton)', cat:'sand', price:1050, mrp:1200},
+      {id:'p-sand',    name:'P‑Sand (1 ton)', cat:'sand', price:1250, mrp:1400},
+      {id:'putty',     name:'Wall Putty 20kg', cat:'plaster', price:620, mrp:720},
+      {id:'chem-wp',   name:'Waterproofing Chemical 10L', cat:'chem', price:1490, mrp:1690},
+      {id:'tile-cer',  name:'Ceramic Floor Tile 2x2 (Box)', cat:'tiles', price:890, mrp:990},
+      {id:'tile-vit',  name:'Vitrified Tile 2x4 (Box)', cat:'tiles', price:1450, mrp:1680}
+    ]
+
+    // --------- Helpers ---------
+    const el = sel => document.querySelector(sel);
+    const els = sel => [...document.querySelectorAll(sel)];
+    const formatINR = n => `₹${n.toLocaleString('en-IN')}`;
+
+    // --------- Render Products ---------
+    let currentCat = 'all';
+    const grid = el('#grid');
+    function productCard(p){
+      return `
+        <article class="card" data-id="${p.id}" data-name="${p.name}" data-cat="${p.cat}">
+          <div class="thumb" role="img" aria-label="${p.name}">
+            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3" y="6" width="18" height="12" rx="2" stroke="#8ea1b8" stroke-width="2"/>
+              <path d="M7 10h10M7 14h6" stroke="#8ea1b8" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="body">
+            <div class="title">${p.name}</div>
+            <div class="price"><strong>${formatINR(p.price)}${p.unit||''}</strong> <span class="mrp">${formatINR(p.mrp)}${p.unit||''}</span></div>
+            <div class="actions">
+              <div class="qty" data-for="${p.id}">
+                <button class="dec" aria-label="Decrease">–</button>
+                <span class="val">1</span>
+                <button class="inc" aria-label="Increase">+</button>
+              </div>
+              <button class="btn btn-primary add" data-add="${p.id}">Add</button>
+            </div>
+          </div>
+        </article>`
+    }
+    function render(){
+      const items = PRODUCTS.filter(p => currentCat==='all' || p.cat===currentCat)
+      grid.innerHTML = items.map(productCard).join('')
+    }
+
+    // --------- Categories ---------
+    els('.chip').forEach(c=>c.addEventListener('click',()=>{
+      els('.chip').forEach(x=>x.classList.remove('active'))
+      c.classList.add('active')
+      currentCat = c.dataset.cat
+      render()
+    }))
+
+    // --------- Search ---------
+    el('#searchBtn').addEventListener('click', doSearch)
+    el('#searchInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ doSearch() } })
+    function doSearch(){
+      const q = el('#searchInput').value.trim().toLowerCase()
+      if(!q){ render(); return }
+      const items = PRODUCTS.filter(p => p.name.toLowerCase().includes(q))
+      grid.innerHTML = items.map(productCard).join('')
+    }
+
+    // --------- Cart ---------
+    const cart = new Map(); // id -> {qty, product}
+    function updateCartBadge(){ el('#cartCount').textContent = [...cart.values()].reduce((a,c)=>a+c.qty,0) }
+    function openCart(){ el('#cart').classList.add('open') }
+    function closeCart(){ el('#cart').classList.remove('open') }
+    el('#cartBtn').addEventListener('click', openCart)
+    el('#closeCart').addEventListener('click', closeCart)
+
+    function syncCartList(){
+      const list = el('#cartList');
+      if(cart.size===0){ list.innerHTML = '<p class="sub">Your cart is empty.</p>'; el('#subTot').textContent = '₹0'; return }
+      let subtotal = 0;
+      list.innerHTML = [...cart.values()].map(({product, qty})=>{
+        const line = product.price * qty; subtotal += line;
+        return `
+          <div class="line" data-id="${product.id}">
+            <div class="thumb" style="aspect-ratio:1/1;border:none"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="2" stroke="#8ea1b8" stroke-width="2"/></svg></div>
+            <div>
+              <div style="font-weight:700">${product.name}</div>
+              <div class="sub">${formatINR(product.price)} x <span class="qty-mini"><button class="mini dec">–</button><span class="val">${qty}</span><button class="mini inc">+</button></span></div>
+            </div>
+            <strong>${formatINR(line)}</strong>
+          </div>`
+      }).join('')
+      el('#subTot').textContent = formatINR(subtotal)
+    }
+
+    // delegate qty controls on product cards
+    grid.addEventListener('click', e=>{
+      const inc = e.target.closest('.inc');
+      const dec = e.target.closest('.dec');
+      const add = e.target.closest('[data-add]');
+      if(inc||dec){
+        const box = e.target.closest('.qty');
+        const val = box.querySelector('.val');
+        let n = parseInt(val.textContent,10);
+        n = inc ? n+1 : Math.max(1, n-1);
+        val.textContent = n;
+      }
+      if(add){
+        const id = add.dataset.add;
+        const card = e.target.closest('.card');
+        const qty = parseInt(card.querySelector('.qty .val').textContent,10);
+        const product = PRODUCTS.find(p=>p.id===id);
+        const curr = cart.get(id) || {qty:0, product};
+        curr.qty += qty;
+        cart.set(id, curr);
+        flashToast(`${qty} × added to cart`)
+        updateCartBadge();
+        syncCartList();
+        openCart();
+      }
+    })
+
+    // delegate qty controls inside cart
+    el('#cartList').addEventListener('click', e=>{
+      const line = e.target.closest('.line'); if(!line) return;
+      const id = line.dataset.id; const entry = cart.get(id); if(!entry) return;
+      if(e.target.classList.contains('inc')){ entry.qty++; }
+      if(e.target.classList.contains('dec')){ entry.qty = Math.max(0, entry.qty-1); if(entry.qty===0) cart.delete(id) }
+      updateCartBadge(); syncCartList();
+    })
+
+    // --------- Auth Modal (demo) ---------
+    const authModal = el('#authModal');
+    el('#loginBtn').addEventListener('click', ()=>authModal.classList.add('open'))
+    el('#closeAuth').addEventListener('click', ()=>authModal.classList.remove('open'))
+    el('#tabLogin').addEventListener('click', ()=>setAuthMode('login'))
+    el('#tabRegister').addEventListener('click', ()=>setAuthMode('register'))
+    function setAuthMode(mode){
+      el('#authTitle').textContent = mode==='login'?'Sign in':'Create account'
+    }
+    el('#authForm').addEventListener('submit', e=>{
+      e.preventDefault();
+      authModal.classList.remove('open');
+      flashToast('Demo: authentication not implemented')
+    })
+
+    // --------- Quote actions ---------
+    const openQuote = ()=>{ setAuthMode('register'); authModal.classList.add('open') }
+    el('#quoteBtn').addEventListener('click', openQuote)
+    el('#footerQuote').addEventListener('click', openQuote)
+    el('#browseBtn').addEventListener('click', ()=>{
+      document.getElementById('products').scrollIntoView({behavior:'smooth'})
+    })
+
+    // --------- Toast ---------
+    let toast;
+    function flashToast(msg){
+      if(toast) toast.remove();
+      toast = document.createElement('div');
+      toast.textContent = msg;
+      toast.style.cssText = `position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#0b0f14;padding:12px 16px;border-radius:12px;font-weight:800;box-shadow:var(--shadow);z-index:60`;
+      document.body.appendChild(toast);
+      setTimeout(()=>toast.remove(), 1800);
+    }
+
+    // --------- Init ---------
+    (function init(){
+      render();
+      updateCartBadge();
+      document.getElementById('year').textContent = new Date().getFullYear();
+    })();
+  </script>
+</body>
+</html>
+
